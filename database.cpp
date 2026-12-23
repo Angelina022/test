@@ -1,27 +1,19 @@
-#include "database.h"
-#include <iostream>
+#pragma once
 
-Database::Database(const std::string& connection_string)
+#include <string>
+#include <libpq-fe.h>
+#include "client.h"
+
+class Database
 {
-    connection = PQconnectdb(connection_string.c_str());
+private:
+    PGconn* connection;
 
-    if (PQstatus(connection) != CONNECTION_OK)
-    {
-        std::cerr << "Database connection failed: "
-                  << PQerrorMessage(connection) << std::endl;
-    }
-}
+public:
+    Database(const std::string& connection_string);
+    ~Database();
 
-Database::~Database()
-{
-    if (connection != nullptr)
-    {
-        PQfinish(connection);
-    }
-}
+    bool is_connected() const;
 
-bool Database::is_connected() const
-{
-    return connection != nullptr &&
-           PQstatus(connection) == CONNECTION_OK;
-}
+    Client* find_client(const std::string& client_id);
+};
