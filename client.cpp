@@ -1,20 +1,28 @@
 #include "client.h"
+#include "database.h"
+
+#include <cstdlib>
 
 Client* get_client(const std::string& client_id)
 {
-    // Проверяем, что идентификатор не пустой
     if (client_id.empty())
     {
         return nullptr;
     }
 
-    // Пока создаём тестового клиента
-    Client* client = new Client();
+    const char* connection_string = std::getenv("DATABASE_URL");
 
-    client->client_id = client_id;
-    client->client_name = "Test Client";
-    client->client_type = "registered";
-    client->active = true;
+    if (connection_string == nullptr)
+    {
+        return nullptr;
+    }
 
-    return client;
+    Database database(connection_string);
+
+    if (!database.is_connected())
+    {
+        return nullptr;
+    }
+
+    return database.find_client(client_id);
 }
